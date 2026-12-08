@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Tectonic Colony</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ======= Top HUD bar ======= -->
+    <header id="topbar">
+      <div class="brand">🌋 Tectonic Colony</div>
+      <div class="hud-group">
+        <span class="hud-chip" title="Population / housing capacity">👥 <b id="hud-pop">0 / 0</b></span>
+        <span class="hud-chip" title="Food (net rate per second)">🍖 <b id="hud-food">0</b></span>
+        <span class="hud-chip" title="Stone (net rate per second)">🪨 <b id="hud-stone">0</b></span>
+        <span class="hud-chip" title="Energy stored / capacity">⚡ <b id="hud-energy">0 / 0</b></span>
+        <span class="hud-chip" title="Science points">🔬 <b id="hud-science">0</b></span>
+        <span class="hud-chip" id="hud-cycle" title="Eruption cycles survived">Cycle 1 / 6</span>
+      </div>
+      <div class="hud-group pressure-wrap" title="Magma pressure">
+        <span class="label" id="phase-label">Calm</span>
+        <div id="pressure-bar"><div id="pressure-fill"></div></div>
+      </div>
+      <div class="hud-group">
+        <span class="wind" title="Wind direction (ash drifts downwind)">
+          <span id="wind-arrow">⬆</span> Wind
+        </span>
+      </div>
+      <div class="hud-group speed-group">
+        <button id="btn-pause" title="Pause (Space)">⏸</button>
+        <button id="btn-s1" class="active" title="Normal speed">1×</button>
+        <button id="btn-s2" title="Double speed">2×</button>
+        <button id="btn-s3" title="Triple speed">3×</button>
+      </div>
+      <div class="hud-group">
+        <button id="btn-help" title="How to play">❓</button>
+        <button id="btn-mute" title="Toggle sound">🔊 Sound</button>
+        <button id="btn-save" title="Save to localStorage">💾</button>
+        <button id="btn-load" title="Load from localStorage">📂</button>
+      </div>
+    </header>
+
+    <!-- ======= Map area ======= -->
+    <main id="map-wrap">
+      <canvas id="map"></canvas>
+      <div id="tooltip" class="hidden"></div>
+      <div id="toast" class="toast"></div>
+
+      <div id="tutorial" class="panel hidden">
+        <h2>Welcome, Overseer</h2>
+        <div id="tutorial-body"></div>
+        <div class="row">
+          <button id="tutorial-next">Next</button>
+          <button id="tutorial-close">Skip</button>
+        </div>
+      </div>
+
+      <div id="victory" class="end-screen hidden">
+        <h1>🏆 Colony Victorious!</h1>
+        <p id="victory-stats"></p>
+        <p>Your settlement has tamed the mountain.</p>
+        <div class="row">
+          <button id="victory-endless">Continue — Endless Mode</button>
+          <button id="victory-close">Keep Playing</button>
+        </div>
+      </div>
+
+      <div id="gameover" class="end-screen hidden">
+        <h1>💀 The Colony Has Fallen</h1>
+        <p>The volcano reclaimed the island. Ash drifts over silent ruins.</p>
+        <div class="row">
+          <button id="gameover-restart">Start a New Island</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ======= Bottom action dock ======= -->
+    <footer id="dock">
+      <div class="dock-section">
+        <span class="dock-title">Build</span>
+        <div id="dock-buildings" class="dock-cards"></div>
+      </div>
+      <div class="dock-section">
+        <span class="dock-title">Terrain</span>
+        <div id="dock-tools" class="dock-cards"></div>
+      </div>
+      <div class="dock-section">
+        <span class="dock-title">More</span>
+        <div class="dock-cards">
+          <button class="card tool" id="btn-tech" title="Research upgrades with Science (T)">
+            <span class="glyph">🧪</span><span class="name">Tech Tree</span>
+            <span class="cost">Science</span>
+          </button>
+          <button class="overlay-btn card tool" data-overlay="0" title="Normal terrain (1)">
+            <span class="glyph">🗺️</span><span class="name">Terrain</span><span class="cost">1</span>
+          </button>
+          <button class="overlay-btn card tool" data-overlay="1" title="Soil fertility heatmap (2)">
+            <span class="glyph">🌱</span><span class="name">Fertility</span><span class="cost">2</span>
+          </button>
+          <button class="overlay-btn card tool" data-overlay="2" title="Heat / magma view (3)">
+            <span class="glyph">🔥</span><span class="name">Heat</span><span class="cost">3</span>
+          </button>
+          <button class="overlay-btn card tool" data-overlay="3" title="Elevation contours (4)">
+            <span class="glyph">⛰️</span><span class="name">Contours</span><span class="cost">4</span>
+          </button>
+        </div>
+      </div>
+      <div class="dock-section">
+        <span class="dock-title">Island</span>
+        <div class="seed-row">
+          <input id="seed-input" type="text" placeholder="Seed" spellcheck="false">
+          <button id="btn-seed" title="Generate island from seed">Go</button>
+          <button id="btn-new" title="Random island">🎲</button>
+          <button id="btn-zoom-in" title="Zoom in">+</button>
+          <button id="btn-zoom-out" title="Zoom out">−</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======= Tech tree modal ======= -->
+  <div id="tech-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2>🧪 Research</h2>
+      <div id="tech-list"></div>
+      <div class="row"><button id="tech-close">Close</button></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
